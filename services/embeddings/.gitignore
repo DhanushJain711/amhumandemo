@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv
+venv/
+models/
+.insightface/
+.resemblyzer/
+logs/
+
+# Test artifacts
+*.wav
+*.mp3
+*.webm
+*.ogg
+*.jpg
+*.jpeg
+*.png
+pytest-cache/
+.artifacts/

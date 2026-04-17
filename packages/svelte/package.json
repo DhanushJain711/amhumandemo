@@ -1,0 +1,38 @@
+{
+    "name": "@amhumanorg/svelte",
+    "version": "0.1.0",
+    "description": "Svelte components for AmHuman proof-of-humanity verification",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/amhuman/iamahuman",
+        "directory": "packages/svelte"
+    },
+    "keywords": ["amhuman", "verification", "proof-of-humanity", "biometric", "svelte"],
+    "svelte": "./src/index.ts",
+    "main": "./src/index.ts",
+    "types": "./src/index.ts",
+    "exports": {
+        ".": {
+            "svelte": "./src/index.ts",
+            "types": "./src/index.ts"
+        }
+    },
+    "files": ["src"],
+    "scripts": {
+        "lint": "eslint src/",
+        "clean": "rm -rf dist"
+    },
+    "dependencies": {
+        "@amhumanorg/core": "workspace:^"
+    },
+    "peerDependencies": {
+        "svelte": "^4.0.0 || ^5.0.0"
+    },
+    "devDependencies": {
+        "@amhuman/config-eslint": "workspace:*",
+        "eslint": "^8.57.0",
+        "svelte": "^4.0.0",
+        "typescript": "^5.7.0"
+    }
+}

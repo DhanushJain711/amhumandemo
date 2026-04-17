@@ -1,0 +1,41 @@
+{
+  "name": "amhuman",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "node scripts/start-embeddings-dev.mjs && turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "docs:sync-agents": "node scripts/sync-agents.cjs",
+    "test:vendor-smoke": "node scripts/vendor-integration-smoke.mjs",
+    "dev:reset-user": "pnpm --filter @amhuman/db exec dotenv -e ../../.env -- node --import tsx ../../scripts/purge-user.ts",
+    "dev:delete-user": "pnpm --filter @amhuman/db exec dotenv -e ../../.env -- node --import tsx ../../scripts/purge-user.ts --delete-user",
+    "db:generate": "turbo run db:generate",
+    "db:push": "turbo run db:push",
+    "db:seed": "turbo run db:seed",
+    "db:studio": "turbo run db:studio",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "husky": "^9.1.0",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.4.0",
+    "turbo": "^2.4.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

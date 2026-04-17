@@ -1,0 +1,46 @@
+{
+    "expo": {
+        "name": "AmHuman",
+        "slug": "amhuman",
+        "version": "1.0.0",
+        "orientation": "portrait",
+        "icon": "./assets/icon.png",
+        "userInterfaceStyle": "dark",
+        "splash": {
+            "backgroundColor": "#0a0a0a"
+        },
+        "assetBundlePatterns": [
+            "**/*"
+        ],
+        "ios": {
+            "supportsTablet": false,
+            "bundleIdentifier": "org.amhuman.app",
+            "infoPlist": {
+                "NSCameraUsageDescription": "Camera is required for face liveness detection and palm scanning during biometric verification.",
+                "NSMicrophoneUsageDescription": "Microphone is required for voice biometric verification.",
+                "NSFaceIDUsageDescription": "Face ID is used for quick authentication.",
+                "NSMotionUsageDescription": "Motion sensors are used for device attestation during liveness checks."
+            }
+        },
+        "android": {
+            "adaptiveIcon": {
+                "backgroundColor": "#0a0a0a"
+            },
+            "package": "org.amhuman.app",
+            "permissions": [
+                "CAMERA",
+                "RECORD_AUDIO",
+                "USE_BIOMETRIC",
+                "USE_FINGERPRINT",
+                "VIBRATE",
+                "RECEIVE_BOOT_COMPLETED"
+            ]
+        },
+        "plugins": [
+            "expo-camera",
+            "expo-notifications",
+            "expo-local-authentication",
+            "expo-sensors"
+        ]
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "extends": "@amhuman/config-ts/react-library.json",
+    "compilerOptions": {
+        "jsx": "react-jsx",
+        "strict": true,
+        "paths": {
+            "@/*": [
+                "./src/*"
+            ]
+        }
+    },
+    "include": [
+        "src",
+        "App.tsx"
+    ],
+    "exclude": [
+        "node_modules"
+    ]
+}

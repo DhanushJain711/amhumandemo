@@ -1,0 +1,49 @@
+{
+    "name": "@amhumanorg/react",
+    "version": "0.1.0",
+    "description": "React components for AmHuman proof-of-humanity verification",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/amhuman/iamahuman",
+        "directory": "packages/react"
+    },
+    "keywords": ["amhuman", "verification", "proof-of-humanity", "biometric", "react"],
+    "main": "./dist/index.js",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.mjs",
+            "require": "./dist/index.js"
+        }
+    },
+    "files": ["dist"],
+    "scripts": {
+        "build": "tsup",
+        "lint": "eslint src/",
+        "test": "vitest run",
+        "clean": "rm -rf dist",
+        "prepublishOnly": "pnpm run build"
+    },
+    "dependencies": {
+        "@amhumanorg/core": "workspace:^"
+    },
+    "peerDependencies": {
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+    },
+    "devDependencies": {
+        "@amhuman/config-eslint": "workspace:*",
+        "@amhuman/config-ts": "workspace:*",
+        "@types/react": "^19.0.0",
+        "@types/react-dom": "^19.0.0",
+        "eslint": "^8.57.0",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+        "tsup": "^8.3.0",
+        "typescript": "^5.7.0",
+        "vitest": "^2.1.0"
+    }
+}

@@ -1,0 +1,45 @@
+{
+    "name": "@amhumanorg/vue",
+    "version": "0.1.0",
+    "description": "Vue components for AmHuman proof-of-humanity verification",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/amhuman/iamahuman",
+        "directory": "packages/vue"
+    },
+    "keywords": ["amhuman", "verification", "proof-of-humanity", "biometric", "vue"],
+    "main": "./dist/index.js",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.mjs",
+            "require": "./dist/index.js"
+        }
+    },
+    "files": ["dist"],
+    "scripts": {
+        "build": "tsup",
+        "lint": "eslint src/",
+        "test": "vitest run",
+        "clean": "rm -rf dist",
+        "prepublishOnly": "pnpm run build"
+    },
+    "dependencies": {
+        "@amhumanorg/core": "workspace:^"
+    },
+    "peerDependencies": {
+        "vue": "^3.3.0"
+    },
+    "devDependencies": {
+        "@amhuman/config-eslint": "workspace:*",
+        "@amhuman/config-ts": "workspace:*",
+        "eslint": "^8.57.0",
+        "tsup": "^8.3.0",
+        "typescript": "^5.7.0",
+        "vue": "^3.4.0",
+        "vitest": "^2.1.0"
+    }
+}

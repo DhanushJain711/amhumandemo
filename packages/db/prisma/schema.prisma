@@ -1,0 +1,250 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ────────────────────────────────────────────────────────────
+// User — One handle per human
+// ────────────────────────────────────────────────────────────
+
+model User {
+  id             String    @id @default(cuid())
+  handle         String    @unique
+  email          String?   @unique
+  phone          String?   @unique
+  humanSince     DateTime  @default(now())
+  isVerified     Boolean   @default(false)
+  deviceId       String?
+  biometricHash  String // SHA-256 hash of combined biometric embeddings
+  faceHash       String? // Individual modality hashes for dedup
+  voiceHash      String?
+  palmHash       String?
+  faceHashSHA    String?
+  voiceHashSHA   String?
+  hashSalt       String?
+  enrolledAt     DateTime?
+  enrollmentMeta Json? // Device info, OS, etc.
+
+  // Auth & identity
+  salt               String // Per-user salt for biometric hashing
+  compositeHash      String? // Combined face+voice+palm hash
+  status             String    @default("active") // active | suspended | unverified
+  passwordHash       String? // Traditional auth fallback (bcrypt)
+  supabaseId         String?   @unique // Link to Supabase Auth user
+  lastVerifiedAt     DateTime?
+  deviceFingerprints String[] // PostgreSQL TEXT[], max 2 enforced in app logic
+
+  // LSH hashes for fuzzy dedup
+  faceLSH  String?
+  voiceLSH String?
+  palmLSH  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  verificationRequests VerificationRequest[]
+  verificationLogs     VerificationLog[]
+  anomalyFlags         AnomalyFlag[]
+  biometricChallenges  BiometricChallenge[]  @relation("biometricChallenges")
+  posts                Post[]
+  nods                 Nod[]
+
+  @@index([biometricHash])
+  @@index([faceHash])
+  @@index([voiceHash])
+  @@index([palmHash])
+  @@index([status])
+  @@index([compositeHash])
+  @@index([faceLSH])
+  @@index([voiceLSH])
+  @@index([palmLSH])
+}
+
+// ────────────────────────────────────────────────────────────
+// Vendor — API consumers (ticketing, e-commerce, etc.)
+// ────────────────────────────────────────────────────────────
+
+model Vendor {
+  id                       String  @id @default(cuid())
+  name                     String
+  apiKey                   String  @unique // Secret key (iah_sk_ or legacy iah_ prefix)
+  apiSecret                String
+  publishableKey           String? @unique // Frontend-embeddable key (iah_pk_ prefix)
+  testPublishableKey       String? @unique // Test/sandbox key (iah_pk_test_ prefix)
+  callbackUrl              String?
+  tier                     String  @default("free") // free, starter, pro, enterprise
+  defaultVerificationLevel String  @default("ping") // ping, biometric, full
+
+  // Auth & profile
+  email          String   @unique
+  passwordHash   String // bcrypt hash
+  reputation     Float    @default(1.0) // 0.0-1.0 trust score
+  webhookSecret  String? // HMAC-SHA256 key for webhook signing
+  allowedDomains String[] @default([]) // Domains permitted to embed the verification widget iframe
+  supabaseId     String?  @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  verificationRequests VerificationRequest[]
+  vendorUsage          VendorUsage[]
+
+  @@index([apiKey])
+  @@index([publishableKey])
+  @@index([testPublishableKey])
+}
+
+// ────────────────────────────────────────────────────────────
+// Verification Request — The "ping" lifecycle
+// ────────────────────────────────────────────────────────────
+
+model VerificationRequest {
+  id                String    @id @default(cuid())
+  userId            String
+  vendorId          String
+  purpose           String?
+  status            String    @default("pending") // pending, confirmed, denied, expired
+  expiresAt         DateTime
+  respondedAt       DateTime?
+  requireRecheck    Boolean   @default(false)
+  verificationLevel String    @default("ping") // ping, biometric, full
+  isTest            Boolean   @default(false)
+  token             String? // one-time verification token (amh_vtok_...), set on confirm
+  createdAt         DateTime  @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  vendor Vendor @relation(fields: [vendorId], references: [id])
+
+  @@index([userId])
+  @@index([vendorId])
+  @@index([status])
+  @@index([expiresAt])
+}
+
+// ────────────────────────────────────────────────────────────
+// Verification Log — Audit trail
+// ────────────────────────────────────────────────────────────
+
+model VerificationLog {
+  id               String   @id @default(cuid())
+  userId           String
+  type             String // enrollment, re-verify, liveness_check, vendor_ping
+  result           String // pass, fail, expired
+  livenessScore    Float?
+  challengeType    String? // face, voice, palm, multi
+  deviceMeta       Json?
+  sessionId        String?
+  integrityScore   Float?
+  challengesPassed Int?
+  failureReason    String?
+  rawResults       Json?
+  createdAt        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([type])
+  @@index([sessionId])
+}
+
+// ────────────────────────────────────────────────────────────
+// Biometric Challenge — Randomized test sessions
+// ────────────────────────────────────────────────────────────
+
+model BiometricChallenge {
+  id         String   @id @default(cuid())
+  sessionId  String   @unique
+  userId     String
+  challenges Json // Array of randomized prompts
+  status     String   @default("pending") // pending, in_progress, passed, failed
+  enrolled   Boolean  @default(false)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  user User @relation("biometricChallenges", fields: [userId], references: [id])
+
+  @@index([sessionId])
+  @@index([userId])
+  @@index([status])
+}
+
+// ────────────────────────────────────────────────────────────
+// Anomaly Flag — Anti-fraud detection
+// ────────────────────────────────────────────────────────────
+
+model AnomalyFlag {
+  id         String    @id @default(cuid())
+  userId     String
+  flagType   String // rapid_approval | time_anomaly | uniform_response | vendor_concentration | geo_impossible
+  details    Json?
+  severity   String    @default("low") // low | medium | high | critical
+  resolved   Boolean   @default(false)
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([flagType])
+}
+
+// ────────────────────────────────────────────────────────────
+// Vendor Usage — Daily analytics per vendor
+// ────────────────────────────────────────────────────────────
+
+model VendorUsage {
+  id           String   @id @default(cuid())
+  vendorId     String
+  date         DateTime @db.Date
+  requestCount Int      @default(0)
+  confirmCount Int      @default(0)
+  denyCount    Int      @default(0)
+  expireCount  Int      @default(0)
+
+  vendor Vendor @relation(fields: [vendorId], references: [id])
+
+  @@unique([vendorId, date])
+  @@index([vendorId])
+}
+
+// ────────────────────────────────────────────────────────────
+// Social Feed — Posts, replies, and nods
+// ────────────────────────────────────────────────────────────
+
+model Post {
+  id        String   @id @default(cuid())
+  authorId  String
+  content   String
+  imageUrl  String?
+  parentId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author  User   @relation(fields: [authorId], references: [id])
+  parent  Post?  @relation("PostReplies", fields: [parentId], references: [id])
+  replies Post[] @relation("PostReplies")
+  nods    Nod[]
+
+  @@index([createdAt, id])
+  @@index([authorId, createdAt])
+  @@index([parentId, createdAt, id])
+}
+
+model Nod {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([postId, userId])
+  @@index([postId, createdAt])
+  @@index([userId, createdAt])
+}
